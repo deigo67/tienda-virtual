@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MegaOfertas Express | Tienda Online Estilo Temu & AliExpress</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#fff7ed',
+              100: '#ffedd5',
+              200: '#fed7aa',
+              500: '#f97316',
+              600: '#ea580c',
+              700: '#c2410c',
+            },
+            flash: {
+              500: '#ef4444',
+              600: '#dc2626',
+            }
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased">
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- Banner Superior Flash -->
+  <div class="bg-gradient-to-r from-red-600 via-orange-600 to-amber-500 text-white text-xs sm:text-sm py-2 px-4 text-center font-semibold">
+    <span>OFERTAS RELÁMPAGO HASTA 75% DCTO • ENVÍO GRATIS DESDE S/ 89 • CIERRA EN: </span>
+    <span id="countdown-timer" class="font-mono font-extrabold bg-black/25 px-2 py-0.5 rounded ml-1">02:45:19</span>
+  </div>
+
+  <!-- Navbar Principal -->
+  <header class="sticky top-0 z-40 bg-white border-b border-slate-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-4">
+      <a href="#inicio" class="flex items-center gap-2.5 shrink-0">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-orange-500 to-red-600 text-white flex items-center justify-center shadow-md shadow-orange-500/20">
+          <i data-lucide="shopping-bag" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <span class="font-display font-extrabold text-lg sm:text-xl text-slate-900 block leading-none">MegaExpress</span>
+          <span class="text-[10px] font-bold uppercase tracking-wider text-orange-600">Choice & Flash Deals</span>
+        </div>
+      </a>
+
+      <div class="hidden md:flex flex-1 max-w-xl relative">
+        <input
+          type="text"
+          id="nav-search"
+          oninput="syncSearchFromNav(this.value)"
+          placeholder="Buscar audífonos, lámpara LED, smartwatch, organizador..."
+          class="w-full pl-4 pr-11 py-2.5 rounded-full border-2 border-orange-500 bg-slate-50 text-sm focus:bg-white focus:outline-none"
+        />
+        <button onclick="document.getElementById('catalogo').scrollIntoView({behavior:'smooth'})" class="absolute right-1.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-orange-600 hover:bg-orange-700 text-white flex items-center justify-center" aria-label="Buscar">
+          <i data-lucide="search" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+        <button onclick="openOrdersModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-100 text-xs sm:text-sm font-semibold text-slate-800">
+          <i data-lucide="package-check" class="w-4 h-4 text-orange-600"></i>
+          <span class="hidden sm:inline">Mis Pedidos</span>
+          <span id="orders-count-badge" class="px-1.5 py-0.5 text-[11px] font-bold rounded-full bg-orange-100 text-orange-700">0</span>
+        </button>
+
+        <button onclick="openCartDrawer()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs sm:text-sm font-bold shadow-md shadow-orange-600/20">
+          <i data-lucide="shopping-cart" class="w-4 h-4"></i>
+          <span>Carrito</span>
+          <span id="cart-count-badge" class="px-2 py-0.5 text-xs font-extrabold rounded-full bg-white text-orange-600">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Estilo Marketplace -->
+  <section id="inicio" class="bg-gradient-to-br from-orange-50 via-white to-amber-50 border-b border-slate-200/80 py-8 sm:py-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+      <div class="lg:col-span-7 space-y-4">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-100 text-red-700 text-xs font-extrabold uppercase tracking-wide">
+          <i data-lucide="flame" class="w-3.5 h-3.5"></i>
+          <span>Super Combos • Precios de Fábrica</span>
+        </div>
+        <h1 class="font-display text-3xl sm:text-4xl lg:text-5xl font-extrabold text-slate-900 leading-tight">
+          Compra inteligente con <span class="text-orange-600">descuentos flash</span> todos los días
+        </h1>
+        <p class="text-sm sm:text-base text-slate-600 max-w-2xl">
+          Gadgets virales, accesorios tech, hogar inteligente y moda urbana con precios directos, cupones instantáneos y tabla comparativa detallada.
+        </p>
+
+        <div class="flex flex-wrap gap-2.5 pt-1">
+          <button onclick="applyCouponCode('EXPRESS10')" class="px-3.5 py-2 rounded-xl bg-white border border-dashed border-orange-500 text-xs font-bold text-orange-700 hover:bg-orange-50 flex items-center gap-1.5">
+            <i data-lucide="ticket" class="w-4 h-4"></i>
+            <span>Cupón EXPRESS10 (-10%)</span>
+          </button>
+          <button onclick="applyCouponCode('MEGA20')" class="px-3.5 py-2 rounded-xl bg-white border border-dashed border-red-500 text-xs font-bold text-red-700 hover:bg-red-50 flex items-center gap-1.5">
+            <i data-lucide="sparkles" class="w-4 h-4"></i>
+            <span>Cupón MEGA20 (-20% desde S/ 120)</span>
+          </button>
+        </div>
+
+        <div class="flex flex-wrap gap-3 pt-2">
+          <a href="#catalogo" class="px-6 py-3.5 rounded-2xl bg-orange-600 hover:bg-orange-700 text-white font-bold text-sm shadow-lg shadow-orange-600/25">
+            Ver Ofertas Ahora
+          </a>
+          <a href="#formularios-rapidos" class="px-5 py-3.5 rounded-2xl bg-white hover:bg-slate-100 text-slate-800 border border-slate-200 font-bold text-sm">
+            Rastrear o Cupón Express
+          </a>
+        </div>
+      </div>
+
+      <div class="lg:col-span-5">
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-lg p-5 sm:p-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <span class="px-2.5 py-1 rounded-lg bg-red-600 text-white text-xs font-extrabold">-68% HOY</span>
+            <span class="text-xs font-semibold text-emerald-600 flex items-center gap-1">
+              <i data-lucide="truck" class="w-4 h-4"></i> Envío rápido disponible
+            </span>
+          </div>
+          <div class="flex items-center gap-4">
+            <div class="w-20 h-20 rounded-2xl bg-orange-50 border border-orange-200 flex items-center justify-center text-orange-600 shrink-0">
+              <i data-lucide="watch" class="w-10 h-10"></i>
+            </div>
+            <div>
+              <h2 class="font-display font-bold text-lg text-slate-900">Smartwatch Serie Ultra Fit</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Pantalla AMOLED, llamadas Bluetooth y ritmo cardíaco.</p>
+              <div class="flex items-baseline gap-2 mt-2">
+                <span class="font-display font-extrabold text-2xl text-red-600">S/ 69.90</span>
+                <span class="text-xs text-slate-400 line-through">S/ 219.00</span>
+              </div>
+            </div>
+          </div>
+          <button onclick="addToCart('prd-watch')" class="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm flex items-center justify-center gap-2">
+            <i data-lucide="plus-circle" class="w-4 h-4 text-orange-400"></i>
+            <span>Agregar Oferta Flash al Carrito</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Catálogo de Productos -->
+  <section id="catalogo" class="py-12 sm:py-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+        <div>
+          <span class="text-xs font-extrabold uppercase tracking-wider text-orange-600">Catálogo Destacado</span>
+          <h2 class="font-display text-2xl sm:text-3xl font-bold text-slate-900 mt-1">Productos en Tendencia</h2>
+        </div>
+
+        <div class="flex flex-wrap gap-2" id="category-filters">
+          <button onclick="setCategory('Todos')" data-cat="Todos" class="cat-filter px-3.5 py-2 rounded-xl text-xs font-bold bg-orange-600 text-white">Todos</button>
+          <button onclick="setCategory('Tech')" data-cat="Tech" class="cat-filter px-3.5 py-2 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100">Tech & Gadgets</button>
+          <button onclick="setCategory('Hogar')" data-cat="Hogar" class="cat-filter px-3.5 py-2 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100">Hogar</button>
+          <button onclick="setCategory('Moda')" data-cat="Moda" class="cat-filter px-3.5 py-2 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100">Moda & Accesorios</button>
+          <button onclick="setCategory('Belleza')" data-cat="Belleza" class="cat-filter px-3.5 py-2 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100">Cuidado & Belleza</button>
+        </div>
+      </div>
+
+      <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm mb-8 flex flex-col sm:flex-row gap-3 justify-between">
+        <div class="relative flex-1">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+          <input
+            type="text"
+            id="catalog-search"
+            oninput="renderProducts()"
+            placeholder="Filtrar productos por nombre o etiqueta..."
+            class="w-full pl-10 pr-4 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500"
+          />
+        </div>
+        <select id="sort-select" onchange="renderProducts()" class="px-3.5 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm font-semibold text-slate-700 bg-slate-50">
+          <option value="popular">Ordenar: Más populares</option>
+          <option value="price-asc">Precio: Menor a mayor</option>
+          <option value="price-desc">Precio: Mayor a menor</option>
+          <option value="discount">Mayor descuento</option>
+        </select>
+      </div>
+
+      <div id="products-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"></div>
+    </div>
+  </section>
+
+  <!-- 3 FORMULARIOS INDEPENDIENTES -->
+  <section id="formularios-rapidos" class="py-12 sm:py-16 bg-white border-t border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="mb-8">
+        <span class="text-xs font-extrabold uppercase tracking-wider text-orange-600">Flujos Independientes</span>
+        <h2 class="font-display text-2xl sm:text-3xl font-bold text-slate-900 mt-1">
+          Compra, Aplica Cupón y Rastrea tu Pedido
+        </h2>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+
+        <!-- FORMULARIO 1: Finalizar Compra / Checkout -->
+        <div class="bg-slate-50 rounded-3xl border border-slate-200 p-6 shadow-sm">
+          <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-200">
+            <h3 class="font-display font-bold text-base text-slate-900 flex items-center gap-2">
+              <i data-lucide="credit-card" class="w-4 h-4 text-orange-600"></i>
+              1. Finalizar Compra
+            </h3>
+            <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-orange-100 text-orange-700">Checkout</span>
+          </div>
+
+          <form id="checkout-form" onsubmit="handleCheckoutSubmit(event)" class="space-y-3.5 text-sm">
+            <div>
+              <label for="buyer-name" class="block text-xs font-bold text-slate-700 mb-1">Nombre completo *</label>
+              <input type="text" id="buyer-name" required placeholder="Ej. Diego Quispe" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-orange-500" />
+            </div>
+
+            <div>
+              <label for="buyer-phone" class="block text-xs font-bold text-slate-700 mb-1">Celular / WhatsApp *</label>
+              <input type="tel" id="buyer-phone" required placeholder="Ej. 987 123 456" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-orange-500" />
+            </div>
+
+            <div>
+              <label for="buyer-address" class="block text-xs font-bold text-slate-700 mb-1">Dirección de entrega *</label>
+              <input type="text" id="buyer-address" required placeholder="Av. Principal 123, referencia" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-orange-500" />
+            </div>
+
+            <div>
+              <label for="buyer-payment" class="block text-xs font-bold text-slate-700 mb-1">Método de pago</label>
+              <select id="buyer-payment" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white font-medium">
+                <option value="Yape / Plin">Yape / Plin</option>
+                <option value="Tarjeta Crédito / Débito">Tarjeta Crédito / Débito</option>
+                <option value="Pago Contra Entrega">Pago Contra Entrega</option>
+              </select>
+            </div>
+
+            <div class="p-3 rounded-xl bg-white border border-slate-200 flex items-center justify-between text-xs">
+              <span class="text-slate-500 font-medium">Total a pagar:</span>
+              <span id="checkout-total-preview" class="font-display font-extrabold text-base text-orange-600">S/ 0.00</span>
+            </div>
+
+            <button type="submit" class="w-full py-3 rounded-xl bg-orange-600 hover:bg-orange-700 text-white font-bold text-sm shadow-md shadow-orange-600/20">
+              Confirmar Pedido
+            </button>
+          </form>
+        </div>
+
+        <!-- FORMULARIO 2: Aplicar Cupón de Descuento -->
+        <div class="bg-amber-50/70 rounded-3xl border border-amber-200 p-6 shadow-sm">
+          <div class="flex items-center justify-between pb-3 mb-4 border-b border-amber-200">
+            <h3 class="font-display font-bold text-base text-slate-900 flex items-center gap-2">
+              <i data-lucide="ticket-percent" class="w-4 h-4 text-amber-600"></i>
+              2. Aplicar Cupón Flash
+            </h3>
+            <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-amber-200/80 text-amber-900">Descuentos</span>
+          </div>
+
+          <form id="coupon-form" onsubmit="handleCouponFormSubmit(event)" class="space-y-3.5 text-sm">
+            <div>
+              <label for="coupon-input" class="block text-xs font-bold text-slate-700 mb-1">Código promocional *</label>
+              <div class="flex gap-2">
+                <input type="text" id="coupon-input" required placeholder="EXPRESS10 o MEGA20" class="flex-1 px-3.5 py-2.5 rounded-xl border border-amber-300 bg-white font-mono uppercase text-xs font-bold focus:outline-none focus:ring-2 focus:ring-amber-500" />
+                <button type="submit" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shrink-0">
+                  Aplicar
+                </button>
+              </div>
+            </div>
+
+            <div id="coupon-status-box" class="p-3.5 rounded-xl bg-white border border-amber-200 text-xs text-slate-600 space-y-1">
+              <p class="font-semibold text-slate-800">Cupones disponibles:</p>
+              <p>• <strong>EXPRESS10</strong>: 10% de descuento en tu carrito.</p>
+              <p>• <strong>MEGA20</strong>: 20% de descuento en compras desde S/ 120.00.</p>
+            </div>
+          </form>
+        </div>
+
+        <!-- FORMULARIO 3: Rastrear Pedido por Código -->
+        <div class="bg-slate-900 text-white rounded-3xl border border-slate-800 p-6 shadow-sm">
+          <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-800">
+            <h3 class="font-display font-bold text-base flex items-center gap-2">
+              <i data-lucide="map-pin" class="w-4 h-4 text-orange-400"></i>
+              3. Rastrear Pedido
+            </h3>
+            <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-800 text-orange-300">Tracking</span>
+          </div>
+
+          <form id="tracking-form" onsubmit="handleTrackingSubmit(event)" class="space-y-3.5 text-sm">
+            <div>
+              <label for="tracking-code-input" class="block text-xs font-bold text-slate-300 mb-1">Código de orden *</label>
+              <div class="flex gap-2">
+                <input type="text" id="tracking-code-input" required placeholder="Ej. PED-5001" class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-700 bg-slate-800 text-white font-mono uppercase text-xs font-bold focus:outline-none focus:ring-2 focus:ring-orange-500" />
+                <button type="submit" class="px-4 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-500 text-white text-xs font-bold shrink-0">
+                  Buscar
+                </button>
+              </div>
+            </div>
+
+            <div id="tracking-result-box" class="p-3.5 rounded-xl bg-slate-800/90 border border-slate-700 text-xs text-slate-300">
+              Ingresa un código como <strong>PED-5001</strong> para ver el estado del envío.
+            </div>
+          </form>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- Barra Flotante de Comparación -->
+  <div id="compare-bar" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 hidden bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-2xl border border-slate-700 flex items-center gap-3 max-w-lg w-[92%]">
+    <div class="flex-1 text-xs">
+      <span class="font-bold text-orange-400">Comparador:</span>
+      <span id="compare-count-text" class="font-semibold">0/3 seleccionados</span>
+    </div>
+    <button onclick="openCompareModal()" class="px-3.5 py-1.5 rounded-xl bg-orange-600 hover:bg-orange-500 text-white text-xs font-bold">
+      Comparar
+    </button>
+    <button onclick="clearCompare()" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold">
+      Limpiar
+    </button>
+  </div>
+
+  <!-- Modal: Tabla Comparativa de Productos -->
+  <div id="compare-modal" class="fixed inset-0 z-50 hidden overflow-y-auto bg-slate-950/60 backdrop-blur-xs p-4">
+    <div class="min-h-full flex items-center justify-center">
+      <div class="bg-white w-full max-w-4xl rounded-3xl shadow-2xl border border-slate-200 overflow-hidden">
+        <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
+          <h3 class="font-display font-bold text-base flex items-center gap-2">
+            <i data-lucide="scale" class="w-5 h-5 text-orange-400"></i>
+            Comparar Productos
+          </h3>
+          <button onclick="closeCompareModal()" class="p-1.5 rounded-lg hover:bg-slate-800" aria-label="Cerrar">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+        <div id="compare-table-container" class="p-6 overflow-x-auto text-xs sm:text-sm"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="bg-slate-900 text-slate-400 py-8 text-xs">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3">
+      <span class="font-display font-bold text-white">MegaExpress • Proyecto Web Marketplace (3er Ciclo)</span>
+      <span>Precios y datos demostrativos con fines académicos.</span>
+    </div>
+  </footer>
+
+  <!-- Drawer Lateral: Carrito de Compras -->
+  <div id="cart-drawer" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs">
+    <div class="absolute inset-0" onclick="closeCartDrawer()"></div>
+    <aside class="absolute right-0 top-0 h-full w-full max-w-md bg-white shadow-2xl flex flex-col">
+      <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i data-lucide="shopping-cart" class="w-5 h-5 text-orange-400"></i>
+          <h3 class="font-display font-bold text-base">Tu Carrito</h3>
+        </div>
+        <button onclick="closeCartDrawer()" class="p-1.5 rounded-lg hover:bg-slate-800" aria-label="Cerrar carrito">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div id="cart-items-container" class="flex-1 overflow-y-auto p-5 space-y-3"></div>
+
+      <div class="p-5 border-t border-slate-200 bg-slate-50 space-y-2 text-sm">
+        <div class="flex justify-between text-slate-600">
+          <span>Subtotal:</span>
+          <span id="cart-subtotal" class="font-semibold">S/ 0.00</span>
+        </div>
+        <div class="flex justify-between text-emerald-700">
+          <span>Descuento cupón:</span>
+          <span id="cart-discount" class="font-bold">- S/ 0.00</span>
+        </div>
+        <div class="flex justify-between text-slate-600">
+          <span>Envío:</span>
+          <span id="cart-shipping" class="font-semibold">S/ 9.90</span>
+        </div>
+        <div class="flex justify-between pt-2 border-t border-slate-200 text-base font-extrabold text-slate-900">
+          <span>Total:</span>
+          <span id="cart-total" class="text-orange-600">S/ 0.00</span>
+        </div>
+        <a href="#formularios-rapidos" onclick="closeCartDrawer()" class="mt-3 w-full py-3 rounded-xl bg-orange-600 hover:bg-orange-700 text-white font-bold text-sm flex items-center justify-center gap-2">
+          <span>Ir a Finalizar Compra</span>
+          <i data-lucide="arrow-down" class="w-4 h-4"></i>
+        </a>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Modal: Mis Pedidos -->
+  <div id="orders-modal" class="fixed inset-0 z-50 hidden overflow-y-auto bg-slate-950/60 backdrop-blur-xs p-4">
+    <div class="min-h-full flex items-center justify-center">
+      <div class="bg-white w-full max-w-2xl rounded-3xl shadow-2xl border border-slate-200 overflow-hidden">
+        <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
+          <h3 class="font-display font-bold text-base flex items-center gap-2">
+            <i data-lucide="package-check" class="w-5 h-5 text-orange-400"></i>
+            Historial de Pedidos
+          </h3>
+          <button onclick="closeOrdersModal()" class="p-1.5 rounded-lg hover:bg-slate-800" aria-label="Cerrar">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+        <div id="orders-list-container" class="p-6 max-h-[65vh] overflow-y-auto space-y-3 text-sm"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const PRODUCTS = [
+      { id: 'prd-watch', name: 'Smartwatch Serie Ultra Fit', category: 'Tech', price: 69.90, oldPrice: 219.00, rating: '4.9', sold: '2.4k', icon: 'watch', tag: 'Flash Deal', delivery: '3-5 días', warranty: '12 meses', stock: 'En stock', material: 'Aleación + Silicona', spec: 'AMOLED 1.9" + Llamadas', weight: '42 g', color: 'Negro Medianoche', shippingCost: 'Gratis desde S/ 89' },
+      { id: 'prd-buds', name: 'Audífonos Inalámbricos ANC Pro', category: 'Tech', price: 44.50, oldPrice: 129.00, rating: '4.8', sold: '4.1k', icon: 'headphones', tag: 'Más vendido', delivery: '2-4 días', warranty: '6 meses', stock: 'Últimas unidades', material: 'ABS Mate', spec: 'Cancelación ruido + 28h', weight: '54 g', color: 'Blanco Perla', shippingCost: 'Gratis desde S/ 89' },
+      { id: 'prd-lamp', name: 'Lámpara LED Magnética Táctil', category: 'Hogar', price: 29.90, oldPrice: 79.00, rating: '4.9', sold: '1.8k', icon: 'lamp-desk', tag: 'Hogar top', delivery: '3-6 días', warranty: '6 meses', stock: 'En stock', material: 'Aluminio + LED', spec: '3 tonos de luz USB-C', weight: '185 g', color: 'Plata / Madera', shippingCost: 'Gratis desde S/ 89' },
+      { id: 'prd-organ', name: 'Set Organizadores Giratorios 360°', category: 'Hogar', price: 24.00, oldPrice: 65.00, rating: '4.7', sold: '3.2k', icon: 'layers', tag: 'Combo', delivery: '3-5 días', warranty: '3 meses', stock: 'En stock', material: 'Polímero reforzado', spec: 'Base giratoria antideslizante', weight: '410 g', color: 'Transparente + Gris', shippingCost: 'Gratis desde S/ 89' },
+      { id: 'prd-hoodie', name: 'Polera Oversize Algodón Heavy', category: 'Moda', price: 59.00, oldPrice: 135.00, rating: '4.8', sold: '980', icon: 'shirt', tag: 'Urbano', delivery: '2-5 días', warranty: 'Cambio 7 días', stock: 'En stock', material: 'Algodón 380 GSM', spec: 'Corte drop-shoulder unisex', weight: '520 g', color: 'Carbón Lavado', shippingCost: 'Gratis desde S/ 89' },
+      { id: 'prd-cap', name: 'Gorra Streetwear Bordada', category: 'Moda', price: 22.50, oldPrice: 55.00, rating: '4.6', sold: '1.5k', icon: 'crown', tag: 'Oferta', delivery: '2-5 días', warranty: 'Cambio 7 días', stock: 'En stock', material: 'Sarga de algodón', spec: 'Visera curva ajustable', weight: '95 g', color: 'Arena / Negro', shippingCost: 'Gratis desde S/ 89' },
+      { id: 'prd-roller', name: 'Masajeador Facial Cuarzo & Frío', category: 'Belleza', price: 27.90, oldPrice: 75.00, rating: '4.8', sold: '2.1k', icon: 'sparkles', tag: 'Trending', delivery: '3-6 días', warranty: '6 meses', stock: 'En stock', material: 'Piedra natural + Metal', spec: 'Cabezal doble uso facial', weight: '130 g', color: 'Rosa Cuarzo', shippingCost: 'Gratis desde S/ 89' },
+      { id: 'prd-mini-vac', name: 'Mini Aspiradora Portátil USB-C', category: 'Tech', price: 38.00, oldPrice: 99.00, rating: '4.7', sold: '1.3k', icon: 'wind', tag: 'Gadget', delivery: '3-5 días', warranty: '12 meses', stock: 'En stock', material: 'ABS + Filtro HEPA', spec: 'Succión 6000Pa recargable', weight: '290 g', color: 'Gris Grafito', shippingCost: 'Gratis desde S/ 89' },
+      { id: 'prd-powerbank', name: 'Power Bank Carga Rápida 20000mAh', category: 'Tech', price: 54.90, oldPrice: 145.00, rating: '4.9', sold: '3.6k', icon: 'battery-charging', tag: '22.5W PD', delivery: '2-4 días', warranty: '12 meses', stock: 'En stock', material: 'Polímero + ABS ignífugo', spec: '20000mAh USB-C + doble USB', weight: '390 g', color: 'Negro Mate', shippingCost: 'Gratis desde S/ 89' },
+      { id: 'prd-hub', name: 'Hub USB-C 6 en 1 HDMI 4K', category: 'Tech', price: 49.00, oldPrice: 120.00, rating: '4.8', sold: '1.9k', icon: 'cpu', tag: 'Oficina', delivery: '3-5 días', warranty: '12 meses', stock: 'En stock', material: 'Aluminio CNC', spec: 'HDMI 4K 60Hz + PD 100W + USB 3.0', weight: '78 g', color: 'Gris Espacial', shippingCost: 'Gratis desde S/ 89' },
+      { id: 'prd-cam', name: 'Cámara Wi-Fi Interior 360° 2K', category: 'Tech', price: 64.90, oldPrice: 169.00, rating: '4.9', sold: '2.7k', icon: 'video', tag: 'Smart Home', delivery: '2-5 días', warranty: '12 meses', stock: 'En stock', material: 'ABS de alto impacto', spec: 'Visión nocturna + audio bidireccional', weight: '215 g', color: 'Blanco Nieve', shippingCost: 'Gratis desde S/ 89' },
+      { id: 'prd-ringlight', name: 'Aro de Luz LED 12" con Trípode', category: 'Tech', price: 36.50, oldPrice: 95.00, rating: '4.7', sold: '2.2k', icon: 'sun', tag: 'Creator', delivery: '3-6 días', warranty: '6 meses', stock: 'Últimas unidades', material: 'Metal + Difusor PC', spec: '3 modos + 10 niveles de brillo', weight: '460 g', color: 'Negro', shippingCost: 'Gratis desde S/ 89' }
+    ];
+
+    const CART_KEY = 'megaexpress_cart_v1';
+    const ORDERS_KEY = 'megaexpress_orders_v1';
+
+    let selectedCategory = 'Todos';
+    let appliedCoupon = null;
+    let compareIds = [];
+
+    function esc(v) {
+      return String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    function money(n) {
+      return `S/ ${Number(n || 0).toFixed(2)}`;
+    }
+
+    function getCart() {
+      try { return JSON.parse(localStorage.getItem(CART_KEY) || '[]'); } catch (e) { return []; }
+    }
+
+    function saveCart(cart) {
+      localStorage.setItem(CART_KEY, JSON.stringify(cart));
+      updateCartUI();
+    }
+
+    function getOrders() {
+      try {
+        const raw = localStorage.getItem(ORDERS_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      const initial = [
+        {
+          id: 'PED-5001',
+          customer: 'Demo Estudiante',
+          address: 'Av. Universitaria 450',
+          payment: 'Yape / Plin',
+          total: 79.80,
+          status: 'En camino a reparto',
+          items: [{ name: 'Smartwatch Serie Ultra Fit', qty: 1, price: 69.90 }]
+        }
+      ];
+      localStorage.setItem(ORDERS_KEY, JSON.stringify(initial));
+      return initial;
+    }
+
+    function saveOrders(orders) {
+      localStorage.setItem(ORDERS_KEY, JSON.stringify(orders));
+      document.getElementById('orders-count-badge').textContent = orders.length;
+    }
+
+    function setCategory(cat) {
+      selectedCategory = cat;
+      document.querySelectorAll('.cat-filter').forEach(btn => {
+        const active = btn.dataset.cat === cat;
+        btn.className = active
+          ? 'cat-filter px-3.5 py-2 rounded-xl text-xs font-bold bg-orange-600 text-white'
+          : 'cat-filter px-3.5 py-2 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100';
+      });
+      renderProducts();
+    }
+
+    function syncSearchFromNav(val) {
+      document.getElementById('catalog-search').value = val;
+      renderProducts();
+    }
+
+    function renderProducts() {
+      const q = (document.getElementById('catalog-search').value || '').toLowerCase().trim();
+      const sort = document.getElementById('sort-select').value;
+      const grid = document.getElementById('products-grid');
+
+      let list = PRODUCTS.filter(p => {
+        const catOk = selectedCategory === 'Todos' || p.category === selectedCategory;
+        const qOk = !q || p.name.toLowerCase().includes(q) || p.category.toLowerCase().includes(q) || p.tag.toLowerCase().includes(q);
+        return catOk && qOk;
+      });
+
+      const pctOff = p => Math.round((1 - p.price / p.oldPrice) * 100);
+
+      if (sort === 'price-asc') list.sort((a, b) => a.price - b.price);
+      else if (sort === 'price-desc') list.sort((a, b) => b.price - a.price);
+      else if (sort === 'discount') list.sort((a, b) => pctOff(b) - pctOff(a));
+
+      if (list.length === 0) {
+        grid.innerHTML = `<div class="col-span-full bg-white rounded-2xl border border-slate-200 p-10 text-center text-sm text-slate-500">No se encontraron productos con ese filtro.</div>`;
+        return;
+      }
+
+      grid.innerHTML = list.map(p => {
+        const off = pctOff(p);
+        const isCompared = compareIds.includes(p.id);
+        return `
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 flex flex-col justify-between shadow-xs hover:shadow-md hover:border-orange-300 transition-all">
+            <div>
+              <div class="relative h-36 rounded-xl bg-gradient-to-br from-orange-50 to-slate-100 flex items-center justify-center text-orange-600 mb-3">
+                <i data-lucide="${p.icon}" class="w-12 h-12"></i>
+                <span class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-md bg-red-600 text-white text-[11px] font-extrabold">-${off}%</span>
+                <span class="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-md bg-white/90 text-slate-700 text-[10px] font-bold border border-slate-200">${esc(p.tag)}</span>
+              </div>
+              <div class="flex items-center justify-between text-[11px] text-slate-500 mb-1">
+                <span>${esc(p.category)}</span>
+                <span class="font-semibold text-amber-600">★ ${esc(p.rating)} (${esc(p.sold)} vendidos)</span>
+              </div>
+              <h3 class="font-display font-bold text-sm sm:text-base text-slate-900 line-clamp-2">${esc(p.name)}</h3>
+              <p class="text-[11px] text-slate-500 mt-1">${esc(p.weight)} • ${esc(p.color)}</p>
+            </div>
+
+            <div class="pt-3 mt-3 border-t border-slate-100">
+              <div class="flex items-baseline gap-2 mb-3">
+                <span class="font-display font-extrabold text-lg text-red-600">${money(p.price)}</span>
+                <span class="text-xs text-slate-400 line-through">${money(p.oldPrice)}</span>
+              </div>
+              <div class="flex gap-2">
+                <button onclick="addToCart('${p.id}')" class="flex-1 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white font-bold text-xs flex items-center justify-center gap-1.5">
+                  <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+                  <span>Agregar</span>
+                </button>
+                <button onclick="toggleCompare('${p.id}')" class="px-3 py-2.5 rounded-xl border text-xs font-bold ${isCompared ? 'bg-slate-900 text-white border-slate-900' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'}" title="Comparar producto">
+                  ${isCompared ? '✓' : 'vs'}
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      lucide.createIcons();
+    }
+
+    function addToCart(productId) {
+      const prod = PRODUCTS.find(p => p.id === productId);
+      if (!prod) return;
+      const cart = getCart();
+      const found = cart.find(i => i.id === productId);
+      if (found) found.qty += 1;
+      else cart.push({ id: prod.id, name: prod.name, price: prod.price, qty: 1 });
+      saveCart(cart);
+      showToast(`Agregado: ${prod.name}`, 'success');
+    }
+
+    function changeQty(productId, delta) {
+      const cart = getCart();
+      const idx = cart.findIndex(i => i.id === productId);
+      if (idx === -1) return;
+      cart[idx].qty += delta;
+      if (cart[idx].qty <= 0) cart.splice(idx, 1);
+      saveCart(cart);
+    }
+
+    function computeTotals() {
+      const cart = getCart();
+      const subtotal = cart.reduce((acc, i) => acc + i.price * i.qty, 0);
+      let discount = 0;
+      if (appliedCoupon && subtotal >= (appliedCoupon.minSubtotal || 0)) {
+        discount = subtotal * appliedCoupon.pct;
+      }
+      const afterDiscount = Math.max(0, subtotal - discount);
+      const shipping = subtotal === 0 ? 0 : (afterDiscount >= 89 ? 0 : 9.90);
+      const total = afterDiscount + shipping;
+      return { subtotal, discount, shipping, total };
+    }
+
+    function updateCartUI() {
+      const cart = getCart();
+      const count = cart.reduce((acc, i) => acc + i.qty, 0);
+      document.getElementById('cart-count-badge').textContent = count;
+
+      const { subtotal, discount, shipping, total } = computeTotals();
+      document.getElementById('cart-subtotal').textContent = money(subtotal);
+      document.getElementById('cart-discount').textContent = `- ${money(discount)}`;
+      document.getElementById('cart-shipping').textContent = subtotal === 0 ? money(0) : (shipping === 0 ? 'GRATIS' : money(shipping));
+      document.getElementById('cart-total').textContent = money(total);
+      document.getElementById('checkout-total-preview').textContent = money(total);
+
+      const container = document.getElementById('cart-items-container');
+      if (cart.length === 0) {
+        container.innerHTML = `<div class="text-center py-12 text-slate-500 text-sm">Tu carrito está vacío. Agrega algún producto del catálogo.</div>`;
+        return;
+      }
+
+      container.innerHTML = cart.map(item => `
+        <div class="p-3.5 rounded-2xl border border-slate-200 bg-white flex items-center justify-between gap-3">
+          <div>
+            <p class="font-bold text-sm text-slate-900">${esc(item.name)}</p>
+            <p class="text-xs text-orange-600 font-bold">${money(item.price)} c/u</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="changeQty('${esc(item.id)}', -1)" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 font-bold">-</button>
+            <span class="text-xs font-extrabold w-5 text-center">${item.qty}</span>
+            <button onclick="changeQty('${esc(item.id)}', 1)" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 font-bold">+</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function openCartDrawer() {
+      document.getElementById('cart-drawer').classList.remove('hidden');
+      updateCartUI();
+    }
+
+    function closeCartDrawer() {
+      document.getElementById('cart-drawer').classList.add('hidden');
+    }
+
+    function applyCouponCode(rawCode) {
+      const code = String(rawCode || '').trim().toUpperCase();
+      const box = document.getElementById('coupon-status-box');
+      if (code === 'EXPRESS10') {
+        appliedCoupon = { code: 'EXPRESS10', pct: 0.10, minSubtotal: 0 };
+        box.innerHTML = `<p class="font-bold text-emerald-700">Cupón EXPRESS10 activado (10% dcto).</p>`;
+        showToast('Cupón EXPRESS10 aplicado (-10%)', 'success');
+      } else if (code === 'MEGA20') {
+        appliedCoupon = { code: 'MEGA20', pct: 0.20, minSubtotal: 120 };
+        box.innerHTML = `<p class="font-bold text-emerald-700">Cupón MEGA20 activado (20% dcto desde S/ 120.00).</p>`;
+        showToast('Cupón MEGA20 aplicado (-20% desde S/ 120)', 'success');
+      } else {
+        appliedCoupon = null;
+        box.innerHTML = `<p class="font-bold text-red-600">Código no válido. Prueba EXPRESS10 o MEGA20.</p>`;
+        showToast('Cupón no válido', 'error');
+      }
+      updateCartUI();
+    }
+
+    function handleCouponFormSubmit(e) {
+      e.preventDefault();
+      applyCouponCode(document.getElementById('coupon-input').value);
+    }
+
+    function handleCheckoutSubmit(e) {
+      e.preventDefault();
+      const cart = getCart();
+      if (cart.length === 0) {
+        showToast('Agrega al menos un producto al carrito antes de comprar.', 'error');
+        return;
+      }
+      const { total } = computeTotals();
+      const orders = getOrders();
+      const newOrder = {
+        id: 'PED-' + Math.floor(1000 + Math.random() * 9000),
+        customer: document.getElementById('buyer-name').value.trim(),
+        phone: document.getElementById('buyer-phone').value.trim(),
+        address: document.getElementById('buyer-address').value.trim(),
+        payment: document.getElementById('buyer-payment').value,
+        total,
+        status: 'Pedido confirmado • Preparando envío',
+        items: cart
+      };
+      orders.unshift(newOrder);
+      saveOrders(orders);
+      saveCart([]);
+      appliedCoupon = null;
+      document.getElementById('checkout-form').reset();
+      document.getElementById('tracking-code-input').value = newOrder.id;
+      document.getElementById('tracking-result-box').innerHTML = `
+        <p class="font-bold text-emerald-400">Orden ${esc(newOrder.id)} creada</p>
+        <p>Cliente: ${esc(newOrder.customer)} • Total: ${money(newOrder.total)}</p>
+        <p>Estado: ${esc(newOrder.status)}</p>
+      `;
+      showToast(`¡Pedido ${newOrder.id} registrado!`, 'success');
+    }
+
+    function handleTrackingSubmit(e) {
+      e.preventDefault();
+      const code = document.getElementById('tracking-code-input').value.trim().toUpperCase();
+      const box = document.getElementById('tracking-result-box');
+      const found = getOrders().find(o => o.id.toUpperCase() === code);
+      if (!found) {
+        box.innerHTML = `<span class="text-red-400 font-semibold">No se encontró ningún pedido con el código ${esc(code)}.</span>`;
+        return;
+      }
+      box.innerHTML = `
+        <div class="space-y-1">
+          <p class="font-bold text-white">${esc(found.id)} — <span class="text-emerald-400">${esc(found.status)}</span></p>
+          <p>Comprador: ${esc(found.customer)}</p>
+          <p>Destino: ${esc(found.address)}</p>
+          <p>Total pagado: <strong class="text-orange-300">${money(found.total)}</strong></p>
+        </div>
+      `;
+    }
+
+    function openOrdersModal() {
+      const orders = getOrders();
+      const container = document.getElementById('orders-list-container');
+      container.innerHTML = orders.map(o => `
+        <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50 space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="font-mono font-extrabold text-orange-700">${esc(o.id)}</span>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">${esc(o.status)}</span>
+          </div>
+          <p class="font-bold text-slate-900">${esc(o.customer)} • ${money(o.total)}</p>
+          <p class="text-xs text-slate-500">Entrega: ${esc(o.address)} (${esc(o.payment)})</p>
+          <p class="text-xs text-slate-700">Productos: ${o.items.map(i => `${esc(i.name)} x${i.qty}`).join(', ')}</p>
+        </div>
+      `).join('');
+      document.getElementById('orders-modal').classList.remove('hidden');
+    }
+
+    function closeOrdersModal() {
+      document.getElementById('orders-modal').classList.add('hidden');
+    }
+
+    function startCountdown() {
+      let seconds = 2 * 3600 + 45 * 60 + 19;
+      const el = document.getElementById('countdown-timer');
+      setInterval(() => {
+        seconds = seconds > 0 ? seconds - 1 : 3600;
+        const h = String(Math.floor(seconds / 3600)).padStart(2, '0');
+        const m = String(Math.floor((seconds % 3600) / 60)).padStart(2, '0');
+        const s = String(seconds % 60).padStart(2, '0');
+        el.textContent = `${h}:${m}:${s}`;
+      }, 1000);
+    }
+
+    function toggleCompare(id) {
+      const idx = compareIds.indexOf(id);
+      if (idx !== -1) {
+        compareIds.splice(idx, 1);
+      } else {
+        if (compareIds.length >= 3) {
+          showToast('Máximo 3 productos para comparar.', 'error');
+          return;
+        }
+        compareIds.push(id);
+      }
+      updateCompareBar();
+      renderProducts();
+    }
+
+    function clearCompare() {
+      compareIds = [];
+      updateCompareBar();
+      renderProducts();
+    }
+
+    function updateCompareBar() {
+      const bar = document.getElementById('compare-bar');
+      const txt = document.getElementById('compare-count-text');
+      if (!bar || !txt) return;
+      txt.textContent = `${compareIds.length}/3 seleccionados`;
+      if (compareIds.length > 0) bar.classList.remove('hidden');
+      else bar.classList.add('hidden');
+    }
+
+    function openCompareModal() {
+      if (compareIds.length === 0) return;
+      const items = compareIds.map(id => PRODUCTS.find(p => p.id === id)).filter(Boolean);
+      const container = document.getElementById('compare-table-container');
+      const row = (label, fn) => `
+        <tr class="border-b border-slate-100">
+          <td class="py-2.5 pr-4 font-bold text-slate-600 whitespace-nowrap">${label}</td>
+          ${items.map(it => `<td class="py-2.5 px-3 text-slate-900 font-medium">${fn(it)}</td>`).join('')}
+        </tr>
+      `;
+      container.innerHTML = `
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="border-b-2 border-slate-200">
+              <th class="py-2 pr-4 text-slate-500">Característica</th>
+              ${items.map(it => `<th class="py-2 px-3 font-display font-extrabold text-slate-900">${esc(it.name)}</th>`).join('')}
+            </tr>
+          </thead>
+          <tbody>
+            ${row('Precio oferta', p => `<span class="text-red-600 font-extrabold">${money(p.price)}</span> <span class="line-through text-xs text-slate-400">${money(p.oldPrice)}</span>`)}
+            ${row('Descuento', p => `<span class="px-2 py-0.5 rounded bg-red-100 text-red-700 font-bold text-xs">-${Math.round((1 - p.price / p.oldPrice) * 100)}%</span>`)}
+            ${row('Categoría', p => esc(p.category))}
+            ${row('Valoración', p => `★ ${esc(p.rating)} (${esc(p.sold)} vendidos)`)}
+            ${row('Especificación', p => esc(p.spec))}
+            ${row('Material', p => esc(p.material))}
+            ${row('Color / Acabado', p => esc(p.color))}
+            ${row('Peso aprox.', p => esc(p.weight))}
+            ${row('Entrega estimada', p => esc(p.delivery))}
+            ${row('Política de envío', p => esc(p.shippingCost))}
+            ${row('Garantía', p => esc(p.warranty))}
+            ${row('Disponibilidad', p => esc(p.stock))}
+            <tr>
+              <td class="py-3 pr-4 font-bold text-slate-600">Acción</td>
+              ${items.map(p => `<td class="py-3 px-3"><button onclick="addToCart('${p.id}')" class="px-3 py-1.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold">Agregar</button></td>`).join('')}
+            </tr>
+          </tbody>
+        </table>
+      `;
+      document.getElementById('compare-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeCompareModal() {
+      document.getElementById('compare-modal').classList.add('hidden');
+    }
+
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const div = document.createElement('div');
+      const colors = {
+        success: 'bg-emerald-700 text-white border-emerald-500',
+        error: 'bg-red-700 text-white border-red-500',
+        info: 'bg-slate-900 text-white border-slate-700'
+      };
+      div.className = `pointer-events-auto px-4 py-3 rounded-2xl border shadow-lg text-xs sm:text-sm font-semibold ${colors[type] || colors.info}`;
+      div.textContent = msg;
+      container.appendChild(div);
+      setTimeout(() => div.remove(), 3000);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderProducts();
+      updateCartUI();
+      saveOrders(getOrders());
+      startCountdown();
+      lucide.createIcons();
+    });
+  </script>
+</body>
+</html>
